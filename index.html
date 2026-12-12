@@ -1,0 +1,1156 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#174a82">
+<title>HUMSS XIV Attendance Monitoring</title>
+
+<style>
+:root{
+--primary:#174a82;--secondary:#246bb1;--bg:#f2f6fb;
+--white:#fff;--text:#243247;--muted:#6b7a90;
+--line:#dce5ef;--green:#16834b;--red:#c0392b;
+--shadow:0 8px 28px rgba(20,55,90,.08)
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font-family:Arial,sans-serif}
+button,input,select{font:inherit}
+header{background:linear-gradient(120deg,var(--primary),var(--secondary));color:white;padding:20px 16px}
+.header-inner{max-width:1400px;margin:auto;display:flex;justify-content:space-between;align-items:center;gap:15px}
+.brand h1{font-size:22px;margin:0 0 5px}
+.brand p{font-size:13px;margin:0;opacity:.9}
+#userArea{text-align:right;font-size:12px}
+.container{max-width:1400px;margin:22px auto;padding:0 14px}
+.panel{background:white;border:1px solid var(--line);border-radius:14px;padding:18px;margin-bottom:16px;box-shadow:var(--shadow)}
+.hidden{display:none!important}
+h2{font-size:18px;color:var(--primary);margin:0 0 15px}
+h3{font-size:15px;margin:0 0 10px}
+.muted{font-size:12px;color:var(--muted)}
+.grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.stat{background:#fbfdff;border:1px solid var(--line);padding:15px;border-radius:12px}
+.stat small{display:block;color:var(--muted);font-size:11px}
+.stat strong{display:block;color:var(--primary);font-size:25px;margin-top:7px}
+.row{display:flex;gap:10px;align-items:end;flex-wrap:wrap}
+.field{display:flex;flex-direction:column;gap:6px;flex:1;min-width:120px}
+label{font-size:11px;font-weight:bold;color:#53657c}
+input,select{width:100%;padding:11px;border:1px solid #cbd7e5;border-radius:8px;background:white;color:var(--text)}
+button{border:0;border-radius:8px;padding:11px 14px;background:var(--primary);color:white;font-weight:bold;cursor:pointer}
+button:hover{filter:brightness(1.1)}
+button:disabled{opacity:.5;cursor:not-allowed}
+.secondary{background:#e8f0f8;color:var(--primary)}
+.danger{background:#b83227}
+.success{background:var(--green)}
+.tabs{display:flex;gap:7px;overflow:auto;margin-bottom:14px;padding-bottom:5px}
+.tab{white-space:nowrap;background:#e5edf6;color:var(--primary)}
+.tab.active{background:var(--primary);color:white}
+table{width:100%;border-collapse:collapse;font-size:12px}
+th,td{padding:9px;border-bottom:1px solid var(--line);text-align:left;vertical-align:middle}
+th{background:#f5f8fc;color:#53657c}
+.table-wrap{overflow:auto}
+.pill{display:inline-block;padding:4px 8px;border-radius:20px;font-size:10px;font-weight:bold}
+.Present{background:#e2f6eb;color:#147342}
+.Late{background:#fff3d9;color:#98620b}
+.Absent{background:#fde8e6;color:#a52b22}
+.Excused{background:#e8efff;color:#315b9b}
+.notice{padding:11px 13px;background:#edf5ff;color:#24527f;border-radius:8px;font-size:12px;margin:10px 0}
+.error{background:#fff0ee;color:#9b2c22}
+.ok{background:#e9f8ef;color:#17663b}
+.actions{display:flex;gap:5px;flex-wrap:wrap}
+.actions button{padding:7px 9px;font-size:10px}
+#loginBox{max-width:420px;margin:55px auto}
+#reader{max-width:430px;width:100%;margin:15px auto;min-height:80px}
+.qr-card{border:1px solid var(--line);border-radius:12px;padding:15px;text-align:center;max-width:280px;margin:15px auto}
+#qrOutput{display:flex;justify-content:center;margin:12px}
+.section-heading{background:#e8f0f8;color:var(--primary);font-weight:bold;text-align:left}
+.matrix-table{min-width:1050px;font-size:11px}
+.matrix-table th,.matrix-table td{text-align:center;padding:7px 5px;white-space:nowrap}
+.matrix-table th:first-child,.matrix-table td:first-child,
+.matrix-table th:nth-child(2),.matrix-table td:nth-child(2){
+position:sticky;left:0;background:#fff;z-index:1;text-align:left
+}
+.matrix-table th:first-child{z-index:3;background:#f5f8fc}
+.matrix-table th:nth-child(2){left:95px;z-index:3;background:#f5f8fc}
+.matrix-table td:nth-child(2){left:95px}
+.matrix-table .id-col{min-width:95px}
+.matrix-table .name-col{min-width:180px}
+.matrix-table .weekend{background:#f1f3f6;color:#9aa3ad}
+.matrix-table .matrix-status{font-weight:bold}
+.matrix-table .empty-status{color:#b0b8c2}
+.matrix-table .group-row td{background:#174a82!important;color:white;font-weight:bold;text-align:left}
+.matrix-table .boys-total td,.matrix-table .girls-total td{background:#edf5ff;font-weight:bold}
+.matrix-legend{display:flex;gap:12px;flex-wrap:wrap;font-size:11px;margin:12px 0}
+.matrix-legend span{padding:5px 8px;border-radius:6px;background:#f2f5f9}
+.sf2{background:white;color:#111;font-family:Arial,sans-serif}
+.sf2-title{text-align:center;font-size:16px;font-weight:bold;margin:5px}
+.sf2-subtitle{text-align:center;font-size:12px;margin-bottom:12px}
+.sf2-info{display:grid;grid-template-columns:1fr 1fr;gap:7px;font-size:11px;margin-bottom:12px}
+.sf2-grid{overflow-x:auto}
+.sf2 table{min-width:100%;font-size:10px;border-collapse:collapse}
+.sf2 th,.sf2 td{border:1px solid #333;padding:4px;text-align:center;white-space:nowrap}
+.sf2 th{background:#eee;color:#111}
+.sf2 .name-cell{text-align:left;min-width:165px}
+.sf2 .date-cell{min-width:23px}
+.sf2 .remarks{min-width:100px}
+.sf2 .gender-row{font-weight:bold;background:#e5edf6}
+.sf2 .summary-row{font-weight:bold;background:#f2f2f2}
+.sf2-footer{font-size:10px;margin-top:15px}
+.sf2-signatures{display:grid;grid-template-columns:1fr 1fr;gap:50px;margin-top:40px;text-align:center;font-size:11px}
+footer{text-align:center;color:var(--muted);font-size:11px;padding:20px}
+
+@media(max-width:760px){
+.grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+.header-inner{align-items:flex-start;flex-direction:column}
+#userArea{text-align:left}
+.panel{padding:13px}
+}
+
+@media print{
+@page{size:A4 landscape;margin:8mm}
+body{background:white}
+header,.tabs,.no-print,footer,#loginBox{display:none!important}
+.container{max-width:none;margin:0;padding:0}
+.panel{box-shadow:none;border:0;padding:0}
+#app{display:block!important}
+#reports,#sf2Output{display:block!important}
+.sf2 table{font-size:8px}
+.sf2 th,.sf2 td{padding:3px}
+body.print-matrix #reports,
+body.print-matrix #dashboard,
+body.print-matrix #students,
+body.print-matrix #scanner,
+body.print-matrix #attendance,
+body.print-matrix #settings,
+body.print-matrix .grid.panel{display:none!important}
+body.print-matrix #matrix{display:block!important}
+body.print-matrix #matrixOutput{display:block!important}
+body.print-matrix .matrix-table{font-size:7px}
+body.print-matrix .matrix-table th,
+body.print-matrix .matrix-table td{padding:3px}
+body.print-weekly #sf2Output{display:none!important}
+body.print-weekly #reportHeading,
+body.print-weekly #reportRows{display:table-row-group}
+}
+</style>
+</head>
+
+<body>
+<header>
+<div class="header-inner">
+<div class="brand">
+<h1>HUMSS XIV Attendance Monitoring</h1>
+<p>QR Attendance • Student Management • Monthly Matrix • DepEd School Form 2</p>
+</div>
+<div id="userArea" class="hidden">
+<div id="signedInAs"></div>
+<button class="secondary" id="logoutBtn" style="margin-top:8px">LOG OUT</button>
+</div>
+</div>
+</header>
+
+<main class="container">
+
+<section id="loginBox" class="panel">
+<h2>Administrator Login</h2>
+<p class="muted">Sign in using your authorized Firebase administrator account.</p>
+<form id="loginForm">
+<div class="field" style="margin-bottom:12px">
+<label>EMAIL</label>
+<input id="email" type="email" required autocomplete="username">
+</div>
+<div class="field" style="margin-bottom:14px">
+<label>PASSWORD</label>
+<input id="password" type="password" required autocomplete="current-password">
+</div>
+<button style="width:100%">SIGN IN</button>
+</form>
+<div id="loginMessage" class="notice hidden"></div>
+</section>
+
+<section id="app" class="hidden">
+
+<div class="grid panel">
+<div class="stat"><small>REGISTERED STUDENTS</small><strong id="totalStudents">0</strong></div>
+<div class="stat"><small>PRESENT TODAY</small><strong id="presentToday">0</strong></div>
+<div class="stat"><small>LATE TODAY</small><strong id="lateToday">0</strong></div>
+<div class="stat"><small>ABSENT / NOT CHECKED</small><strong id="absentToday">0</strong></div>
+</div>
+
+<nav class="tabs no-print">
+<button class="tab active" data-tab="dashboard">Dashboard</button>
+<button class="tab" data-tab="students">Students & QR</button>
+<button class="tab" data-tab="scanner">QR Scanner</button>
+<button class="tab" data-tab="attendance">Attendance</button>
+<button class="tab" data-tab="matrix">Monthly Matrix</button>
+<button class="tab" data-tab="reports">Reports & SF2</button>
+<button class="tab" data-tab="settings">School Settings</button>
+</nav>
+
+<section id="dashboard" class="tabPage panel">
+<h2>Daily Attendance Dashboard</h2>
+<div class="row">
+<div class="field" style="max-width:220px">
+<label>ATTENDANCE DATE</label>
+<input type="date" id="dashboardDate">
+</div>
+<button class="secondary" id="refreshBtn">REFRESH</button>
+</div>
+<div class="notice">Attendance is synchronized with Firebase in real time. Students without a recorded attendance status are displayed as Not checked.</div>
+<div class="table-wrap">
+<table>
+<thead><tr><th>Student ID</th><th>Student Name</th><th>Status</th><th>Time</th></tr></thead>
+<tbody id="dashboardRows"></tbody>
+</table>
+</div>
+</section>
+
+<section id="students" class="tabPage panel hidden">
+<h2>Student Registration & QR Codes</h2>
+<form id="studentForm" class="row">
+<div class="field">
+<label>STUDENT ID</label>
+<input id="studentId" placeholder="HSSXIV001" required>
+</div>
+<div class="field">
+<label>FULL NAME (LAST NAME, FIRST NAME, MIDDLE NAME)</label>
+<input id="studentName" placeholder="Dela Cruz, Juan, Santos" required>
+</div>
+<div class="field" style="max-width:120px">
+<label>SEX</label>
+<select id="studentGender" required>
+<option value="">Select</option>
+<option value="Male">Male</option>
+<option value="Female">Female</option>
+</select>
+</div>
+<button type="submit">ADD STUDENT</button>
+</form>
+<div id="studentMessage" class="notice hidden"></div>
+<div class="field" style="margin:15px 0">
+<label>SEARCH STUDENT</label>
+<input id="studentSearch" placeholder="Search by ID or name">
+</div>
+<div class="table-wrap">
+<table>
+<thead><tr><th>Student ID</th><th>Full Name</th><th>Sex</th><th>QR Code</th><th>Actions</th></tr></thead>
+<tbody id="studentRows"></tbody>
+</table>
+</div>
+<div id="qrPreview" class="qr-card hidden">
+<h3 id="qrName"></h3>
+<div id="qrOutput"></div>
+<div class="muted" id="qrId"></div>
+<div class="actions" style="justify-content:center;margin-top:12px">
+<button class="secondary" id="downloadQrBtn">DOWNLOAD QR</button>
+<button class="secondary" id="printQrBtn">PRINT QR</button>
+</div>
+</div>
+</section>
+
+<section id="scanner" class="tabPage panel hidden">
+<h2>QR Attendance Scanner</h2>
+<div class="notice">Open the website through HTTPS. Allow camera permission in Chrome. Use the rear camera of your Android phone.</div>
+<div class="row no-print">
+<div class="field" style="max-width:220px">
+<label>ATTENDANCE DATE</label>
+<input type="date" id="scanDate">
+</div>
+<div class="field" style="max-width:180px">
+<label>DEFAULT STATUS</label>
+<select id="scanStatus">
+<option>Present</option>
+<option>Late</option>
+</select>
+</div>
+</div>
+<div id="reader"></div>
+<div class="row no-print" style="justify-content:center">
+<button id="startCameraBtn">START CAMERA</button>
+<button class="danger" id="stopCameraBtn" disabled>STOP CAMERA</button>
+</div>
+<div id="scannerMessage" class="notice">Camera is not running.</div>
+<div id="lastScanned" class="notice hidden"></div>
+</section>
+
+<section id="attendance" class="tabPage panel hidden">
+<h2>Manual Attendance Management</h2>
+<div class="row">
+<div class="field" style="max-width:220px">
+<label>DATE</label>
+<input type="date" id="manualDate">
+</div>
+<div class="field">
+<label>SEARCH STUDENT</label>
+<input id="manualSearch" placeholder="Search student">
+</div>
+</div>
+<div class="notice">Select an attendance status and click SAVE. This will update the Firebase attendance record.</div>
+<div class="table-wrap">
+<table>
+<thead><tr><th>ID</th><th>Name</th><th>Status</th><th>Action</th></tr></thead>
+<tbody id="manualRows"></tbody>
+</table>
+</div>
+</section>
+
+<!-- MONTHLY ATTENDANCE MATRIX -->
+<section id="matrix" class="tabPage panel hidden">
+<h2>Monthly Attendance Matrix</h2>
+<div class="notice">
+Students are grouped according to the HUMSS XIV ID assignments. BOYS: HSSXIV001–HSSXIV020 and HSSXIV044. GIRLS: HSSXIV021–HSSXIV043.
+</div>
+<div class="row no-print" style="margin-bottom:15px">
+<div class="field" style="max-width:220px">
+<label>SELECT MONTH</label>
+<input type="month" id="matrixMonth">
+</div>
+<button id="generateMatrixBtn">GENERATE MATRIX</button>
+<button class="success" id="exportMatrixBtn">EXPORT EXCEL</button>
+<button class="secondary" id="printMatrixBtn">PRINT MATRIX</button>
+</div>
+<div class="matrix-legend">
+<span><b style="color:#147342">P</b> = Present</span>
+<span><b style="color:#98620b">L</b> = Late</span>
+<span><b style="color:#a52b22">A</b> = Absent</span>
+<span><b style="color:#315b9b">E</b> = Excused</span>
+<span>— = No record</span>
+</div>
+<div id="matrixSummary" class="muted" style="margin-bottom:10px"></div>
+<div id="matrixOutput" class="table-wrap">
+<div class="notice">Select a month and click GENERATE MATRIX.</div>
+</div>
+</section>
+
+<section id="reports" class="tabPage panel hidden">
+<h2>Reports & DepEd School Form 2</h2>
+<div class="notice">
+Generate a monthly attendance report using the saved QR scans and manual attendance records. Review missing attendance before exporting. This SF2 output is a system-generated report; verify it against your school's current official DepEd form before submission.
+</div>
+
+<h3>Monthly SF2 Configuration</h3>
+<div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(150px,1fr));margin-bottom:15px">
+<div class="field"><label>REPORT MONTH</label><input type="month" id="sf2Month"></div>
+<div class="field"><label>SCHOOL YEAR</label><input id="sf2SchoolYear" value="2026-2027"></div>
+<div class="field"><label>GRADE LEVEL</label><input id="sf2Grade" value="Grade 11"></div>
+<div class="field"><label>SECTION</label><input id="sf2Section" value="HUMSS XIV"></div>
+</div>
+<div class="row no-print" style="margin-bottom:15px">
+<button id="generateSF2Btn">GENERATE SF2</button>
+<button class="secondary" id="exportSF2Btn">EXPORT EXCEL</button>
+<button class="secondary" id="printSF2Btn">PRINT / SAVE PDF</button>
+</div>
+<div id="sf2Output" class="sf2">
+<div class="notice">Select a month and click GENERATE SF2.</div>
+</div>
+
+<hr style="border:0;border-top:1px solid var(--line);margin:25px 0">
+<h3>Weekly Attendance Report</h3>
+<div class="row no-print" style="margin-bottom:12px">
+<div class="field" style="max-width:220px">
+<label>WEEK STARTING (MONDAY)</label>
+<input type="date" id="weekStart">
+</div>
+<button id="generateReportBtn">GENERATE WEEKLY REPORT</button>
+<button class="secondary" id="printReportBtn">PRINT</button>
+</div>
+<div id="reportHeading"></div>
+<div class="table-wrap">
+<table>
+<thead><tr><th>Student ID</th><th>Name</th><th>Present</th><th>Late</th><th>Absent</th><th>Excused</th><th>Attendance %</th></tr></thead>
+<tbody id="reportRows"></tbody>
+</table>
+</div>
+</section>
+
+<section id="settings" class="tabPage panel hidden">
+<h2>School Information Settings</h2>
+<p class="muted">These details will appear in the generated SF2 report.</p>
+<form id="settingsForm">
+<div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(180px,1fr))">
+<div class="field"><label>SCHOOL NAME</label><input id="schoolName" value="Koronadal National Comprehensive High School"></div>
+<div class="field"><label>SCHOOL ID</label><input id="schoolId" placeholder="Enter official school ID"></div>
+<div class="field"><label>SCHOOL YEAR</label><input id="schoolYear" value="2026-2027"></div>
+<div class="field"><label>GRADE LEVEL</label><input id="schoolGrade" value="Grade 11"></div>
+<div class="field"><label>SECTION</label><input id="schoolSection" value="HUMSS XIV"></div>
+<div class="field"><label>CLASS ADVISER</label><input id="adviser" placeholder="Adviser's full name"></div>
+<div class="field"><label>SCHOOL HEAD</label><input id="schoolHead" placeholder="School head's full name"></div>
+</div>
+<div style="margin-top:15px"><button type="submit">SAVE SCHOOL INFORMATION</button></div>
+</form>
+<div id="settingsMessage" class="notice hidden"></div>
+</section>
+
+</section>
+</main>
+
+<footer>HUMSS XIV • S.Y. 2026–2027 • Attendance Monitoring System</footer>
+
+<script type="module">
+import {initializeApp} from "https://www.gstatic.com/firebasejs/10.12.5/firebase-app.js";
+import {getAuth,signInWithEmailAndPassword,onAuthStateChanged,signOut} from "https://www.gstatic.com/firebasejs/10.12.5/firebase-auth.js";
+import {getDatabase,ref,get,set,update,remove,onValue} from "https://www.gstatic.com/firebasejs/10.12.5/firebase-database.js";
+
+/* FIREBASE CONFIGURATION */
+const firebaseConfig={
+apiKey:"AIzaSyDqVP6yKig1Z6j8jsU3Qhs2APR6-qi_9G0",
+authDomain:"humss-xiv-atendance-monitoring.firebaseapp.com",
+databaseURL:"https://humss-xiv-atendance-monitoring-default-rtdb.asia-southeast1.firebasedatabase.app",
+projectId:"humss-xiv-atendance-monitoring",
+storageBucket:"humss-xiv-atendance-monitoring.firebasestorage.app",
+messagingSenderId:"633781677829",
+appId:"1:633781677829:web:3d1bf08a5698773350d16c",
+measurementId:"G-6CEZ5C806K"
+};
+
+const ADMIN_UID="Ut6PrtMRDgb5dEVyyb5kqA6vGSE2";
+
+const firebase=initializeApp(firebaseConfig);
+const auth=getAuth(firebase);
+const db=getDatabase(firebase);
+
+let students={};
+let attendance={};
+let schoolSettings={};
+let scanner=null;
+let scannerRunning=false;
+let scanBusy=false;
+let lastScanValue="";
+let lastScanAt=0;
+let stopStudentsListener=null;
+let stopAttendanceListener=null;
+let stopSettingsListener=null;
+let generatedSF2=null;
+let generatedMatrix=null;
+let qrPromise=null;
+let scannerPromise=null;
+
+const $=id=>document.getElementById(id);
+const today=()=>{
+const d=new Date();
+return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`;
+};
+const safeKey=value=>String(value).trim().replace(/[.#$/\[\]]/g,"_");
+const escapeHtml=value=>String(value??"").replace(/[&<>"']/g,c=>({
+"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
+}[c]));
+const dateVal=id=>$(id).value||today();
+
+function showMessage(id,text,type=""){
+const el=$(id);
+el.textContent=text;
+el.className="notice "+type;
+el.classList.remove("hidden");
+}
+function statusPill(status){
+const value=status||"Not checked";
+return `<span class="pill ${escapeHtml(value)}">${escapeHtml(value)}</span>`;
+}
+function getRecord(date,id){
+return attendance?.[date]?.[safeKey(id)]||null;
+}
+function loadScript(url){
+return new Promise((resolve,reject)=>{
+const s=document.createElement("script");
+s.src=url;s.async=true;
+s.onload=resolve;
+s.onerror=()=>{s.remove();reject(new Error("Could not load external library."));};
+document.head.appendChild(s);
+});
+}
+async function loadLibrary(urls,test,label){
+if(test())return true;
+let error;
+for(const url of urls){
+try{await loadScript(url);if(test())return true;}
+catch(e){error=e;}
+}
+throw error||new Error(label+" is unavailable.");
+}
+function ensureScanner(){
+if(window.Html5Qrcode)return Promise.resolve(true);
+if(!scannerPromise){
+scannerPromise=loadLibrary([
+"https://cdnjs.cloudflare.com/ajax/libs/html5-qrcode/2.3.8/html5-qrcode.min.js",
+"https://cdn.jsdelivr.net/npm/html5-qrcode@2.3.10/html5-qrcode.min.js",
+"https://unpkg.com/html5-qrcode@2.3.10/html5-qrcode.min.js"
+],()=>!!window.Html5Qrcode,"QR scanner").catch(e=>{scannerPromise=null;throw e;});
+}
+return scannerPromise;
+}
+function ensureQR(){
+if(window.QRCode)return Promise.resolve(true);
+if(!qrPromise){
+qrPromise=loadLibrary([
+"https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js",
+"https://cdn.jsdelivr.net/npm/qrcodejs@1.0.0/qrcode.min.js"
+],()=>!!window.QRCode,"QR generator").catch(e=>{qrPromise=null;throw e;});
+}
+return qrPromise;
+}
+function setDefaultDates(){
+["dashboardDate","scanDate","manualDate"].forEach(id=>$(id).value=today());
+const d=new Date();
+d.setDate(d.getDate()-((d.getDay()+6)%7));
+$("weekStart").value=[
+d.getFullYear(),String(d.getMonth()+1).padStart(2,"0"),String(d.getDate()).padStart(2,"0")
+].join("-");
+$("sf2Month").value=today().slice(0,7);
+$("matrixMonth").value=today().slice(0,7);
+}
+
+/* TAB NAVIGATION */
+function showTab(name){
+document.querySelectorAll(".tabPage").forEach(p=>p.classList.add("hidden"));
+document.querySelectorAll(".tab").forEach(b=>b.classList.toggle("active",b.dataset.tab===name));
+$(name).classList.remove("hidden");
+if(name!=="scanner"&&scanner)stopCamera();
+if(name==="dashboard")renderDashboard();
+if(name==="students")renderStudents();
+if(name==="attendance")renderManual();
+if(name==="matrix")generateMatrix();
+}
+document.querySelectorAll(".tab").forEach(b=>b.addEventListener("click",()=>showTab(b.dataset.tab)));
+
+/* DASHBOARD */
+function renderStats(){
+const date=dateVal("dashboardDate");
+let present=0,late=0,absent=0;
+Object.values(students).forEach(s=>{
+const r=getRecord(date,s.id);
+if(r?.status==="Present")present++;
+else if(r?.status==="Late")late++;
+else if(!r||r.status==="Absent")absent++;
+});
+$("totalStudents").textContent=Object.keys(students).length;
+$("presentToday").textContent=present;
+$("lateToday").textContent=late;
+$("absentToday").textContent=absent;
+}
+function renderDashboard(){
+const date=dateVal("dashboardDate");
+const rows=Object.values(students).sort((a,b)=>a.name.localeCompare(b.name));
+$("dashboardRows").innerHTML=rows.map(s=>{
+const r=getRecord(date,s.id);
+return `<tr><td>${escapeHtml(s.id)}</td><td>${escapeHtml(s.name)}</td><td>${statusPill(r?.status)}</td><td>${escapeHtml(r?.time||"—")}</td></tr>`;
+}).join("")||`<tr><td colspan="4">No students registered.</td></tr>`;
+renderStats();
+}
+
+/* STUDENT MANAGEMENT */
+function renderStudents(){
+const q=$("studentSearch").value.trim().toLowerCase();
+const rows=Object.values(students).filter(s=>(s.id+" "+s.name).toLowerCase().includes(q)).sort((a,b)=>a.name.localeCompare(b.name));
+$("studentRows").innerHTML=rows.map(s=>`
+<tr>
+<td>${escapeHtml(s.id)}</td><td>${escapeHtml(s.name)}</td><td>${escapeHtml(s.gender||"Not set")}</td>
+<td><button class="secondary" data-qr="${escapeHtml(s.id)}">VIEW QR</button></td>
+<td><div class="actions"><button class="danger" data-delete="${escapeHtml(s.id)}">DELETE</button></div></td>
+</tr>`).join("")||`<tr><td colspan="5">No students found.</td></tr>`;
+
+$("studentRows").querySelectorAll("[data-qr]").forEach(b=>b.addEventListener("click",()=>showQR(b.dataset.qr)));
+$("studentRows").querySelectorAll("[data-delete]").forEach(b=>b.addEventListener("click",()=>deleteStudent(b.dataset.delete)));
+}
+
+$("studentForm").addEventListener("submit",async e=>{
+e.preventDefault();
+const id=$("studentId").value.trim().toUpperCase();
+const name=$("studentName").value.trim();
+const gender=$("studentGender").value;
+const key=safeKey(id);
+if(!id||!name||!gender)return;
+if(students[key]){
+showMessage("studentMessage","Student ID already exists.","error");
+return;
+}
+try{
+await set(ref(db,"students/"+key),{id,name,gender,createdAt:Date.now()});
+$("studentForm").reset();
+showMessage("studentMessage","Student successfully registered.","ok");
+}catch(err){showMessage("studentMessage",err.message,"error");}
+});
+
+async function deleteStudent(id){
+if(!confirm("Delete "+id+" and all associated attendance records?"))return;
+try{
+const key=safeKey(id);
+await remove(ref(db,"students/"+key));
+const all=await get(ref(db,"attendance"));
+if(all.exists()){
+const days=all.val(),changes={};
+Object.keys(days).forEach(date=>{if(days[date]?.[key])changes[`attendance/${date}/${key}`]=null;});
+if(Object.keys(changes).length)await update(ref(db),changes);
+}
+$("qrPreview").classList.add("hidden");
+}catch(err){alert("Unable to delete: "+err.message);}
+}
+
+async function showQR(id){
+const s=students[safeKey(id)];
+if(!s)return;
+$("qrPreview").classList.remove("hidden");
+$("qrName").textContent=s.name;
+$("qrId").textContent=s.id;
+$("qrOutput").innerHTML="";
+try{
+await ensureQR();
+new QRCode($("qrOutput"),{
+text:s.id,width:200,height:200,colorDark:"#173f6d",colorLight:"#ffffff",
+correctLevel:QRCode.CorrectLevel.H
+});
+}catch(err){showMessage("studentMessage","Unable to load QR generator. Check your internet connection.","error");}
+}
+function downloadQR(){
+const canvas=$("qrOutput").querySelector("canvas");
+const img=$("qrOutput").querySelector("img");
+const data=canvas?canvas.toDataURL("image/png"):img?.src;
+if(!data){alert("QR code is not ready.");return;}
+const a=document.createElement("a");
+a.href=data;a.download="HUMSS-XIV-"+$("qrId").textContent+".png";a.click();
+}
+
+/* ATTENDANCE RECORDS */
+async function saveAttendance(id,date,status,source,overwrite=false){
+const path=`attendance/${date}/${safeKey(id)}`;
+const existing=await get(ref(db,path));
+if(existing.exists()&&!overwrite)return {duplicate:true};
+await set(ref(db,path),{
+studentId:id,status,time:new Date().toLocaleTimeString(),
+source,updatedAt:Date.now()
+});
+return {duplicate:false};
+}
+function renderManual(){
+const q=$("manualSearch").value.trim().toLowerCase();
+const date=dateVal("manualDate");
+const rows=Object.values(students).filter(s=>(s.id+" "+s.name).toLowerCase().includes(q)).sort((a,b)=>a.name.localeCompare(b.name));
+$("manualRows").innerHTML=rows.map(s=>{
+const record=getRecord(date,s.id),status=record?.status||"";
+return `<tr>
+<td>${escapeHtml(s.id)}</td><td>${escapeHtml(s.name)}</td>
+<td><select data-status="${escapeHtml(s.id)}">
+<option value="">Not checked</option>
+<option value="Present" ${status==="Present"?"selected":""}>Present</option>
+<option value="Late" ${status==="Late"?"selected":""}>Late</option>
+<option value="Absent" ${status==="Absent"?"selected":""}>Absent</option>
+<option value="Excused" ${status==="Excused"?"selected":""}>Excused</option>
+</select></td>
+<td><button data-save="${escapeHtml(s.id)}">SAVE</button></td>
+</tr>`;
+}).join("")||`<tr><td colspan="4">No students found.</td></tr>`;
+$("manualRows").querySelectorAll("[data-save]").forEach(b=>b.addEventListener("click",()=>saveManual(b.dataset.save)));
+}
+async function saveManual(id){
+const select=Array.from($("manualRows").querySelectorAll("[data-status]")).find(el=>el.dataset.status===id);
+if(!select)return;
+const status=select.value,date=dateVal("manualDate");
+try{
+if(!status)await remove(ref(db,`attendance/${date}/${safeKey(id)}`));
+else await saveAttendance(id,date,status,"Manual entry",true);
+}catch(err){alert("Unable to save attendance: "+err.message);}
+}
+
+/* QR SCANNER */
+async function startCamera(){
+if(scannerRunning)return;
+if(!window.isSecureContext||!navigator.mediaDevices?.getUserMedia){
+showMessage("scannerMessage","Camera requires HTTPS and camera permission. Open the deployed website in Chrome.","error");
+return;
+}
+$("startCameraBtn").disabled=true;
+try{
+showMessage("scannerMessage","Loading scanner library...");
+await ensureScanner();
+scanner=new Html5Qrcode("reader");
+await scanner.start(
+{facingMode:"environment"},
+{fps:10,qrbox:{width:240,height:240},aspectRatio:1},
+onQRDecoded,()=>{}
+);
+scannerRunning=true;
+$("stopCameraBtn").disabled=false;
+showMessage("scannerMessage","Camera running. Scan a student QR code.","ok");
+}catch(err){
+console.error(err);
+if(scanner){try{await scanner.clear();}catch(e){}}
+scanner=null;scannerRunning=false;
+$("startCameraBtn").disabled=false;$("stopCameraBtn").disabled=true;
+showMessage("scannerMessage","Camera failed: "+(err.message||err)+". Check Chrome camera permission and internet connection.","error");
+}
+}
+async function stopCamera(){
+if(scanner){
+try{if(scannerRunning)await scanner.stop();await scanner.clear();}catch(err){console.warn(err);}
+}
+scanner=null;scannerRunning=false;
+$("startCameraBtn").disabled=false;$("stopCameraBtn").disabled=true;
+showMessage("scannerMessage","Camera stopped.");
+}
+async function onQRDecoded(decodedText){
+const id=String(decodedText).trim().toUpperCase(),now=Date.now();
+if(scanBusy||(id===lastScanValue&&now-lastScanAt<2500))return;
+scanBusy=true;lastScanValue=id;lastScanAt=now;
+try{
+const student=students[safeKey(id)];
+if(!student){showMessage("scannerMessage",`Student "${id}" is not registered.`,"error");return;}
+const date=dateVal("scanDate"),status=$("scanStatus").value;
+const result=await saveAttendance(student.id,date,status,"QR scan",false);
+if(result.duplicate){
+showMessage("scannerMessage",student.name+" is already recorded for "+date+". Existing record was not changed.","error");
+}else{
+showMessage("scannerMessage","Attendance saved: "+student.name+" — "+status,"ok");
+$("lastScanned").textContent="Last scanned: "+student.name+" ("+student.id+") • "+new Date().toLocaleTimeString();
+$("lastScanned").classList.remove("hidden");
+}
+}catch(err){showMessage("scannerMessage","Unable to save attendance: "+err.message,"error");}
+finally{setTimeout(()=>scanBusy=false,1000);}
+}
+
+/* STUDENT GROUPING FOR MONTHLY MATRIX
+   BOYS: HSSXIV001-HSSXIV020 + HSSXIV044
+   GIRLS: HSSXIV021-HSSXIV043
+*/
+function normalizedStudentId(id){
+return String(id||"").toUpperCase().replace(/[^A-Z0-9]/g,"");
+}
+function studentGroup(student){
+const id=normalizedStudentId(student.id);
+const match=id.match(/HSSXIV(\d{3})$/);
+if(!match)return "OTHER";
+const number=Number(match[1]);
+if((number>=1&&number<=20)||number===44)return "BOYS";
+if(number>=21&&number<=43)return "GIRLS";
+return "OTHER";
+}
+function studentNumber(student){
+const match=normalizedStudentId(student.id).match(/(\d{3})$/);
+return match?Number(match[1]):9999;
+}
+function matrixSort(a,b){
+return studentNumber(a)-studentNumber(b)||a.name.localeCompare(b.name);
+}
+function matrixStatus(status){
+if(status==="Present")return `<span class="matrix-status" style="color:#147342">P</span>`;
+if(status==="Late")return `<span class="matrix-status" style="color:#98620b">L</span>`;
+if(status==="Absent")return `<span class="matrix-status" style="color:#a52b22">A</span>`;
+if(status==="Excused")return `<span class="matrix-status" style="color:#315b9b">E</span>`;
+return `<span class="empty-status">—</span>`;
+}
+function matrixDates(monthValue){
+const [year,month]=monthValue.split("-").map(Number);
+const count=new Date(year,month,0).getDate();
+return Array.from({length:count},(_,i)=>{
+const day=i+1,d=new Date(year,month-1,day);
+return {
+day,
+date:`${year}-${String(month).padStart(2,"0")}-${String(day).padStart(2,"0")}`,
+weekday:["Sun","Mon","Tue","Wed","Thu","Fri","Sat"][d.getDay()],
+weekend:d.getDay()===0||d.getDay()===6
+};
+});
+}
+function matrixStudentRow(student,dates){
+let present=0,late=0,absent=0,excused=0;
+const cells=dates.map(d=>{
+const status=getRecord(d.date,student.id)?.status||"";
+if(status==="Present")present++;
+if(status==="Late")late++;
+if(status==="Absent")absent++;
+if(status==="Excused")excused++;
+return `<td class="${d.weekend?"weekend":""}">${matrixStatus(status)}</td>`;
+}).join("");
+return `<tr>
+<td class="id-col">${escapeHtml(student.id)}</td>
+<td class="name-col">${escapeHtml(student.name)}</td>
+${cells}
+<td>${present}</td><td>${late}</td><td>${absent}</td><td>${excused}</td>
+</tr>`;
+}
+function matrixGroupRows(groupName,list,dates){
+const groupLabel=groupName==="BOYS"?"BOYS (21 STUDENTS)":
+groupName==="GIRLS"?"GIRLS (23 STUDENTS)":"OTHER / UNASSIGNED";
+const headerSpan=2+dates.length+4;
+if(!list.length)return `<tr class="group-row"><td colspan="${headerSpan}">${groupLabel}</td></tr>
+<tr><td colspan="${headerSpan}">No students registered in this group.</td></tr>`;
+return `
+<tr class="group-row"><td colspan="${headerSpan}">${groupLabel}</td></tr>
+${list.map(s=>matrixStudentRow(s,dates)).join("")}
+<tr class="${groupName==="BOYS"?"boys-total":"girls-total"}">
+<td colspan="2">${groupName} TOTAL</td>
+${dates.map(()=>`<td> </td>`).join("")}
+<td>${list.length}</td><td></td><td></td><td></td>
+</tr>`;
+}
+function generateMatrix(){
+const monthValue=$("matrixMonth").value;
+if(!monthValue)return;
+const dates=matrixDates(monthValue);
+const all=Object.values(students);
+const boys=all.filter(s=>studentGroup(s)==="BOYS").sort(matrixSort);
+const girls=all.filter(s=>studentGroup(s)==="GIRLS").sort(matrixSort);
+const other=all.filter(s=>studentGroup(s)==="OTHER").sort(matrixSort);
+
+const dateHeaders=dates.map(d=>`<th class="${d.weekend?"weekend":""}">${d.day}<br>${d.weekday}</th>`).join("");
+const header=`<thead><tr>
+<th class="id-col">STUDENT ID</th><th class="name-col">STUDENT NAME</th>
+${dateHeaders}
+<th>P</th><th>L</th><th>A</th><th>E</th>
+</tr></thead>`;
+
+$("matrixOutput").innerHTML=`<table class="matrix-table">${header}<tbody>
+${matrixGroupRows("BOYS",boys,dates)}
+${matrixGroupRows("GIRLS",girls,dates)}
+${other.length?matrixGroupRows("OTHER",other,dates):""}
+</tbody></table>`;
+
+const monthName=new Date(Number(monthValue.slice(0,4)),Number(monthValue.slice(5,7))-1,1).toLocaleString("en-US",{month:"long",year:"numeric"});
+$("matrixSummary").textContent=`${monthName} • Boys: ${boys.length} • Girls: ${girls.length} • Other: ${other.length} • Total registered: ${all.length}`;
+generatedMatrix={monthValue,dates,boys,girls,other};
+}
+
+/* EXPORT MONTHLY MATRIX TO EXCEL */
+async function exportMatrix(){
+if(!generatedMatrix)generateMatrix();
+if(!generatedMatrix){alert("Select a month first.");return;}
+try{
+await loadLibrary([
+"https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js",
+"https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"
+],()=>!!window.XLSX,"Excel exporter");
+
+const data=generatedMatrix;
+const rows=[];
+const monthName=new Date(Number(data.monthValue.slice(0,4)),Number(data.monthValue.slice(5,7))-1,1).toLocaleString("en-US",{month:"long",year:"numeric"});
+rows.push(["HUMSS XIV MONTHLY ATTENDANCE MATRIX"]);
+rows.push(["Month",monthName]);
+rows.push(["BOYS: HSSXIV001-HSSXIV020 and HSSXIV044"]);
+rows.push(["GIRLS: HSSXIV021-HSSXIV043"]);
+rows.push([]);
+const headers=["GROUP","STUDENT ID","STUDENT NAME",...data.dates.map(d=>`${d.day} ${d.weekday}`),"PRESENT","LATE","ABSENT","EXCUSED"];
+rows.push(headers);
+
+function addGroup(label,list){
+rows.push([label]);
+list.forEach(s=>{
+let p=0,l=0,a=0,e=0;
+const marks=data.dates.map(d=>{
+const status=getRecord(d.date,s.id)?.status||"";
+if(status==="Present"){p++;return "Present";}
+if(status==="Late"){l++;return "Late";}
+if(status==="Absent"){a++;return "Absent";}
+if(status==="Excused"){e++;return "Excused";}
+return "—";
+});
+rows.push([label,s.id,s.name,...marks,p,l,a,e]);
+});
+}
+addGroup("BOYS",data.boys);
+addGroup("GIRLS",data.girls);
+if(data.other.length)addGroup("OTHER / UNASSIGNED",data.other);
+
+const worksheet=XLSX.utils.aoa_to_sheet(rows);
+worksheet["!cols"]=[
+{wch:18},{wch:16},{wch:30},
+...data.dates.map(()=>({wch:12})),
+{wch:10},{wch:10},{wch:10},{wch:10}
+];
+worksheet["!autofilter"]={ref:`A6:${XLSX.utils.encode_col(headers.length-1)}${rows.length}`};
+const workbook=XLSX.utils.book_new();
+XLSX.utils.book_append_sheet(workbook,worksheet,"Monthly Matrix");
+XLSX.writeFile(workbook,`HUMSS_XIV_Attendance_Matrix_${data.monthValue}.xlsx`);
+}catch(err){alert("Matrix Excel export failed: "+err.message);}
+}
+
+/* WEEKLY REPORT */
+function makeWeeklyReport(){
+const value=$("weekStart").value;
+if(!value)return;
+const start=new Date(value+"T12:00:00"),days=[];
+for(let i=0;i<5;i++){
+const d=new Date(start);d.setDate(start.getDate()+i);
+days.push([d.getFullYear(),String(d.getMonth()+1).padStart(2,"0"),String(d.getDate()).padStart(2,"0")].join("-"));
+}
+$("reportHeading").innerHTML=`<p><b>Week:</b> ${days[0]} to ${days[4]}</p>`;
+$("reportRows").innerHTML=Object.values(students).sort((a,b)=>a.name.localeCompare(b.name)).map(s=>{
+const c={Present:0,Late:0,Absent:0,Excused:0};
+days.forEach(d=>{const status=getRecord(d,s.id)?.status;if(c[status]!==undefined)c[status]++;});
+const recorded=c.Present+c.Late+c.Absent+c.Excused;
+const pct=recorded?Math.round((c.Present+c.Late)/recorded*100):0;
+return `<tr><td>${escapeHtml(s.id)}</td><td>${escapeHtml(s.name)}</td>
+<td>${c.Present}</td><td>${c.Late}</td><td>${c.Absent}</td><td>${c.Excused}</td>
+<td>${recorded?pct+"%":"—"}</td></tr>`;
+}).join("")||`<tr><td colspan="7">No students registered.</td></tr>`;
+}
+
+/* SF2 GENERATOR */
+function generateSF2(){
+const monthValue=$("sf2Month").value;
+if(!monthValue){alert("Select a report month.");return;}
+const [year,month]=monthValue.split("-").map(Number);
+const totalDays=new Date(year,month,0).getDate();
+const dates=[];
+for(let day=1;day<=totalDays;day++){
+const d=new Date(year,month-1,day);
+if(d.getDay()!==0&&d.getDay()!==6){
+dates.push({day,date:`${year}-${String(month).padStart(2,"0")}-${String(day).padStart(2,"0")}`,weekday:["SUN","MON","TUE","WED","THU","FRI","SAT"][d.getDay()]});
+}
+}
+const list=Object.values(students).sort((a,b)=>{
+if(a.gender!==b.gender)return a.gender==="Male"?-1:1;
+return a.name.localeCompare(b.name);
+});
+const males=list.filter(s=>s.gender==="Male");
+const females=list.filter(s=>s.gender==="Female");
+const dailyTotals=dates.map(()=>({male:0,female:0,total:0}));
+
+function makeStudentRow(s){
+let absent=0,late=0;
+const cells=dates.map((d,index)=>{
+const status=getRecord(d.date,s.id)?.status||"";
+let mark="";
+if(status==="Absent"){mark="X";absent++;}
+else if(status==="Late"){mark="L";late++;}
+else if(status==="Excused")mark="E";
+else if(status==="Present"){
+if(s.gender==="Male")dailyTotals[index].male++;
+else dailyTotals[index].female++;
+dailyTotals[index].total++;
+}
+if(status==="Late"){
+if(s.gender==="Male")dailyTotals[index].male++;
+else dailyTotals[index].female++;
+dailyTotals[index].total++;
+}
+return `<td class="date-cell">${mark}</td>`;
+}).join("");
+return `<tr><td class="name-cell">${escapeHtml(s.name)}</td>${cells}<td>${absent}</td><td>${late}</td><td class="remarks">${escapeHtml(s.remarks||"")}</td></tr>`;
+}
+function makeGenderRows(arr,label){
+return `<tr class="gender-row"><td colspan="${dates.length+4}">${label}</td></tr>
+${arr.map(makeStudentRow).join("")}
+<tr class="summary-row"><td class="name-cell">${label} TOTAL PER DAY</td>
+${dailyTotals.map(d=>`<td>${label==="MALE"?d.male:d.female}</td>`).join("")}
+<td></td><td></td><td></td></tr>`;
+}
+const settings=schoolSettings;
+const monthName=new Date(year,month-1,1).toLocaleString("en-US",{month:"long",year:"numeric"});
+const totalM=males.length,totalF=females.length,total=totalM+totalF;
+const dailyM=dates.map((d,i)=>dailyTotals[i].male);
+const dailyF=dates.map((d,i)=>dailyTotals[i].female);
+const dailyAll=dates.map((d,i)=>dailyTotals[i].total);
+const avgM=dailyM.reduce((a,b)=>a+b,0)/Math.max(1,dates.length);
+const avgF=dailyF.reduce((a,b)=>a+b,0)/Math.max(1,dates.length);
+const avgAll=dailyAll.reduce((a,b)=>a+b,0)/Math.max(1,dates.length);
+const malePct=totalM?avgM/totalM*100:0;
+const femalePct=totalF?avgF/totalF*100:0;
+const totalPct=total?avgAll/total*100:0;
+const dayHeaders=dates.map(d=>`<th class="date-cell">${d.day}<br>${d.weekday}</th>`).join("");
+const monthlySummary=(label,m,f,t)=>`<tr><td colspan="2">${label}</td><td>${m}</td><td>${f}</td><td>${t}</td></tr>`;
+
+$("sf2Output").innerHTML=`
+<div class="sf2-title">Republic of the Philippines</div>
+<div class="sf2-title">DEPARTMENT OF EDUCATION</div>
+<div class="sf2-title">SCHOOL FORM 2 (SF2)</div>
+<div class="sf2-subtitle">DAILY ATTENDANCE REPORT OF LEARNERS</div>
+<div class="sf2-info">
+<div><b>School Name:</b> ${escapeHtml(settings.schoolName||"")}</div>
+<div><b>School ID:</b> ${escapeHtml(settings.schoolId||"")}</div>
+<div><b>School Year:</b> ${escapeHtml($("sf2SchoolYear").value||settings.schoolYear||"")}</div>
+<div><b>Report for the Month:</b> ${escapeHtml(monthName)}</div>
+<div><b>Grade Level:</b> ${escapeHtml($("sf2Grade").value||"")}</div>
+<div><b>Section:</b> ${escapeHtml($("sf2Section").value||"")}</div>
+</div>
+<div class="sf2-grid"><table>
+<thead>
+<tr><th rowspan="2">LEARNER'S NAME<br>(Last Name, First Name, Middle Name)</th>
+<th colspan="${dates.length}">DAILY ATTENDANCE RECORD (Date / Day)</th>
+<th colspan="2">TOTAL FOR THE MONTH</th><th rowspan="2">REMARKS</th></tr>
+<tr>${dayHeaders}<th>ABSENT</th><th>TARDY</th></tr>
+</thead>
+<tbody>
+${makeGenderRows(males,"MALE")}
+${makeGenderRows(females,"FEMALE")}
+<tr class="summary-row"><td class="name-cell">COMBINED TOTAL PER DAY</td>
+${dailyAll.map(v=>`<td>${v}</td>`).join("")}<td></td><td></td><td></td></tr>
+</tbody></table></div>
+<div style="margin-top:18px"><b>MONTHLY ATTENDANCE SUMMARY</b>
+<table><thead><tr><th>DESCRIPTION</th><th>MALE</th><th>FEMALE</th><th>TOTAL</th></tr></thead>
+<tbody>
+${monthlySummary("Enrolment as of end of month",totalM,totalF,total)}
+${monthlySummary("Average Daily Attendance",avgM.toFixed(2),avgF.toFixed(2),avgAll.toFixed(2))}
+${monthlySummary("Percentage of Attendance",malePct.toFixed(2)+"%",femalePct.toFixed(2)+"%",totalPct.toFixed(2)+"%")}
+${monthlySummary("Number of days of classes",dates.length,dates.length,dates.length)}
+</tbody></table></div>
+<div class="sf2-footer"><b>ATTENDANCE LEGEND:</b> Blank = Present; X = Absent; L = Late; E = Excused.
+<br>Note: L and E are additional system indicators. Confirm the official codes and treatment with your school before submission.</div>
+<div class="sf2-signatures">
+<div><br><br>______________________________<br><b>${escapeHtml(settings.adviser||"Class Adviser")}</b><br>Class Adviser</div>
+<div><br><br>______________________________<br><b>${escapeHtml(settings.schoolHead||"School Head")}</b><br>School Head</div>
+</div>`;
+
+generatedSF2={month:monthValue,year,month,dates,list,male:males,female:females,dailyTotals,monthName};
+}
+
+/* SF2 EXCEL EXPORT */
+async function exportSF2(){
+if(!generatedSF2){alert("Generate the SF2 report first.");return;}
+try{
+await loadLibrary([
+"https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js",
+"https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"
+],()=>!!window.XLSX,"Excel exporter");
+const data=generatedSF2,settings=schoolSettings,rows=[];
+rows.push(["REPUBLIC OF THE PHILIPPINES"]);
+rows.push(["DEPARTMENT OF EDUCATION"]);
+rows.push(["SCHOOL FORM 2 (SF2) - DAILY ATTENDANCE REPORT OF LEARNERS"]);
+rows.push([]);
+rows.push(["School Name",settings.schoolName||""]);
+rows.push(["School ID",settings.schoolId||""]);
+rows.push(["School Year",$("sf2SchoolYear").value]);
+rows.push(["Month",data.monthName]);
+rows.push(["Grade Level",$("sf2Grade").value]);
+rows.push(["Section",$("sf2Section").value]);
+rows.push([]);
+rows.push(["LEARNER'S NAME",...data.dates.map(d=>d.day+" "+d.weekday),"ABSENT","TARDY","REMARKS"]);
+for(const gender of ["Male","Female"]){
+rows.push([gender.toUpperCase()+" LEARNERS"]);
+data.list.filter(s=>s.gender===gender).forEach(s=>{
+let absent=0,late=0;
+const values=data.dates.map(d=>{
+const status=getRecord(d.date,s.id)?.status||"";
+if(status==="Absent"){absent++;return "X";}
+if(status==="Late"){late++;return "L";}
+if(status==="Excused")return "E";
+return "";
+});
+rows.push([s.name,...values,absent,late,s.remarks||""]);
+});
+rows.push([gender.toUpperCase()+" TOTAL PER DAY",
+...data.dates.map((d,i)=>gender==="Male"?data.dailyTotals[i].male:data.dailyTotals[i].female)]);
+}
+rows.push(["COMBINED TOTAL PER DAY",...data.dailyTotals.map(d=>d.total)]);
+const worksheet=XLSX.utils.aoa_to_sheet(rows);
+worksheet["!cols"]=[{wch:30},...data.dates.map(()=>({wch:6})),{wch:10},{wch:10},{wch:25}];
+const workbook=XLSX.utils.book_new();
+XLSX.utils.book_append_sheet(workbook,worksheet,"SF2");
+XLSX.writeFile(workbook,`HUMSS_XIV_SF2_${data.month}.xlsx`);
+}catch(err){alert("Excel export failed: "+err.message);}
+}
+
+/* SCHOOL SETTINGS */
+function loadSettings(){
+$("schoolName").value=schoolSettings.schoolName||"Koronadal National Comprehensive High School";
+$("schoolId").value=schoolSettings.schoolId||"";
+$("schoolYear").value=schoolSettings.schoolYear||"2026-2027";
+$("schoolGrade").value=schoolSettings.schoolGrade||"Grade 11";
+$("schoolSection").value=schoolSettings.schoolSection||"HUMSS XIV";
+$("adviser").value=schoolSettings.adviser||"";
+$("schoolHead").value=schoolSettings.schoolHead||"";
+$("sf2SchoolYear").value=schoolSettings.schoolYear||"2026-2027";
+$("sf2Grade").value=schoolSettings.schoolGrade||"Grade 11";
+$("sf2Section").value=schoolSettings.schoolSection||"HUMSS XIV";
+}
+$("settingsForm").addEventListener("submit",async e=>{
+e.preventDefault();
+const data={
+schoolName:$("schoolName").value.trim(),
+schoolId:$("schoolId").value.trim(),
+schoolYear:$("schoolYear").value.trim(),
+schoolGrade:$("schoolGrade").value.trim(),
+schoolSection:$("schoolSection").value.trim(),
+adviser:$("adviser").value.trim(),
+schoolHead:$("schoolHead").value.trim()
+};
+try{
+await set(ref(db,"schoolSettings"),data);
+showMessage("settingsMessage","School information saved.","ok");
+}catch(err){showMessage("settingsMessage",err.message,"error");}
+});
+
+/* LOGIN */
+$("loginForm").addEventListener("submit",async e=>{
+e.preventDefault();
+$("loginMessage").classList.add("hidden");
+try{await signInWithEmailAndPassword(auth,$("email").value.trim(),$("password").value);}
+catch(err){showMessage("loginMessage",err.message,"error");}
+});
+$("logoutBtn").addEventListener("click",async()=>{await stopCamera();await signOut(auth);});
+
+/* EVENT LISTENERS */
+$("studentSearch").addEventListener("input",renderStudents);
+$("manualSearch").addEventListener("input",renderManual);
+$("manualDate").addEventListener("change",renderManual);
+$("dashboardDate").addEventListener("change",renderDashboard);
+$("refreshBtn").addEventListener("click",renderDashboard);
+$("startCameraBtn").addEventListener("click",startCamera);
+$("stopCameraBtn").addEventListener("click",stopCamera);
+$("downloadQrBtn").addEventListener("click",downloadQR);
+$("printQrBtn").addEventListener("click",()=>window.print());
+$("generateReportBtn").addEventListener("click",makeWeeklyReport);
+$("printReportBtn").addEventListener("click",()=>{
+makeWeeklyReport();
+document.body.classList.add("print-weekly");
+window.print();
+document.body.classList.remove("print-weekly");
+});
+$("generateSF2Btn").addEventListener("click",generateSF2);
+$("exportSF2Btn").addEventListener("click",exportSF2);
+$("printSF2Btn").addEventListener("click",()=>{
+if(!generatedSF2)generateSF2();
+if(generatedSF2)window.print();
+});
+$("generateMatrixBtn").addEventListener("click",generateMatrix);
+$("matrixMonth").addEventListener("change",generateMatrix);
+$("exportMatrixBtn").addEventListener("click",exportMatrix);
+$("printMatrixBtn").addEventListener("click",()=>{
+generateMatrix();
+document.body.classList.add("print-matrix");
+window.print();
+document.body.classList.remove("print-matrix");
+});
+
+/* AUTHORIZATION AND REAL-TIME FIREBASE */
+onAuthStateChanged(auth,async user=>{
+if(stopStudentsListener){stopStudentsListener();stopStudentsListener=null;}
+if(stopAttendanceListener){stopAttendanceListener();stopAttendanceListener=null;}
+if(stopSettingsListener){stopSettingsListener();stopSettingsListener=null;}
+
+if(!user){
+$("app").classList.add("hidden");
+$("userArea").classList.add("hidden");
+$("loginBox").classList.remove("hidden");
+students={};attendance={};schoolSettings={};
+generatedSF2=null;generatedMatrix=null;
+return;
+}
+if(user.uid!==ADMIN_UID){
+await signOut(auth);
+showMessage("loginMessage","This account is not authorized as the HUMSS XIV administrator.","error");
+return;
+}
+$("loginBox").classList.add("hidden");
+$("app").classList.remove("hidden");
+$("userArea").classList.remove("hidden");
+$("signedInAs").textContent="Signed in: "+(user.email||"Administrator");
+
+stopStudentsListener=onValue(ref(db,"students"),snap=>{
+students=snap.val()||{};
+renderDashboard();renderStudents();renderManual();
+if(!$("matrix").classList.contains("hidden"))generateMatrix();
+});
+stopAttendanceListener=onValue(ref(db,"attendance"),snap=>{
+attendance=snap.val()||{};
+renderDashboard();renderManual();makeWeeklyReport();
+if(generatedSF2)generateSF2();
+if(!$("matrix").classList.contains("hidden"))generateMatrix();
+});
+stopSettingsListener=onValue(ref(db,"schoolSettings"),snap=>{
+schoolSettings=snap.val()||{};
+loadSettings();
+});
+});
+
+setDefaultDates();
+</script>
+</body>
+</html>
